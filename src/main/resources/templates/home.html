@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title> LSHgrandvoyage Homepage </title>
+</head>
+<body>
+    <h3> Profile </h3>
+    <p th:text="${profile.name}"> Profile name </p>
+    <p th:text="${profile.intro}"> Profile intro </p>
+    <p><a th:href="@{${profile.github}}"> My Github </a></p>
+    <p th:text="${profile.email}"> Profile email </p>
+
+    <h3> Projects </h3>
+    <ul>
+        <li th:each="project : ${projects}">
+            <p th:text="${project.name}"> Project name </p>
+            <p th:text="${project.intro}"> Project intro </p>
+            <p th:if="${project.gitUrl != null}" ><a th:href="@{${project.gitUrl}}"> Go to Repo </a></p>
+            <p th:unless="${project.gitUrl != null}"> Project Repo is private </p>
+            <p th:text="${project.stack}"> Project stack </p>
+        </li>
+    </ul>
+</body>
+</html>

@@ -1,4 +1,4 @@
-package com.lee.homepage.dto;
+package com.lee.homepage.project;
 
 public record Project(
         Long id,

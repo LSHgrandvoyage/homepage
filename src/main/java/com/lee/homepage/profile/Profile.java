@@ -1,4 +1,4 @@
-package com.lee.homepage.dto;
+package com.lee.homepage.profile;
 
 public record Profile(
         String name,
