@@ -25,7 +25,7 @@ public class ProjectServiceTest {
     public void projectReturnByExistId() {
         assertThat(projectService.getProject(1L).id()).isEqualTo(1L);
         assertThat(projectService.getProject(2L).id()).isEqualTo(2L);
-        assertThat(projectService.getProject(3L).id()).isEqualTo(3L);
+        assertThat(projectService.getProject(2L).id()).isEqualTo(3L);
     }
 
     @Test
