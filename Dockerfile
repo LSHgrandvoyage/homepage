@@ -7,7 +7,7 @@ COPY settings.gradle settings.gradle
 COPY build.gradle build.gradle
 COPY src/ src/
 
-RUN ["./gradlew", "build"]
+RUN ["./gradlew", "bootJar"]
 
 FROM eclipse-temurin:25-jre AS second
 LABEL maintainer="apdrnlsdl2@gmail.com"
