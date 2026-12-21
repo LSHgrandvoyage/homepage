@@ -81,7 +81,7 @@ jobs:
         if: always()
         run: |
           echo '["${{ steps.oci-open-ssh.outputs.raw_output }}"]' > ${{ runner.temp }}/nsg-id.json
-          cat ${{ runners.temp }}/nsg-id.json
+          cat ${{ runner.temp }}/nsg-id.json
 
       - name: Remove SSH for runner
         if: always()
