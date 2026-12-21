@@ -68,13 +68,13 @@ jobs:
           EOF
 
       - name: Open SSH for runner
-        id: oci-oepn-ssh
+        id: oci-open-ssh
         uses: oracle-actions/run-oci-cli-command@v1.3.2
         with:
           command: >-
             network nsg rules add --nsg-id ${{ secrets.NSG_OCID }}
             --security-rules file://${{ runner.temp }}/nsg-rule.json
-          query: 'data."security-rules"[0].id'
+          query: values(data)[0][0].id
           silent: false
 
       - name: Write NSG id
