@@ -81,6 +81,7 @@ jobs:
         if: always()
         run: |
           echo '["${{ steps.oci-open-ssh.outputs.raw_output }}"]' > ${{ runner.temp }}/nsg-id.json
+          cat ${{ runners.temp }}/nsg-id.json
 
       - name: Remove SSH for runner
         if: always()
@@ -89,3 +90,4 @@ jobs:
           command: >-
             network nsg rules remove --nsg-id ${{ secrets.NSG_OCID }}
             --security-rule-ids file://${{ runner.temp }}/nsg-id.json
+          silent: false
