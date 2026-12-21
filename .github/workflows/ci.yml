@@ -68,9 +68,24 @@ jobs:
           EOF
 
       - name: Open SSH for runner
+        id: oci-oepn-ssh
         uses: oracle-actions/run-oci-cli-command@v1.3.2
         with:
           command: >-
             network nsg rules add --nsg-id ${{ secrets.NSG_OCID }}
             --security-rules file://${{ runner.temp }}/nsg-rule.json
+          query: 'data."security-rules"[0].id'
           silent: false
+
+      - name: Write NSG id
+        if: always()
+        run: |
+          echo '["${{ steps.oci-open-ssh.outputs.raw_output }}"]' > ${{ runner.temp }}/nsg-id.json
+
+      - name: Remove SSH for runner
+        if: always()
+        uses: oracle-actions/run-oci-cli-command@v1.3.2
+        with:
+          command: >-
+            network nsg rules remove --nsg-id ${{ secrets.NSG_OCID }}
+            --security-rule-ids file://${{ runner.temp }}/nsg-id.json
