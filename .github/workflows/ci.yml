@@ -47,7 +47,18 @@ jobs:
   deploy:
     needs: image-upload
     runs-on: ubuntu-latest
-
+    env:
+      OCI_CLI_USER: ${{ secrets.OCI_CLI_USER }}
+      OCI_CLI_TENANCY: ${{ secrets.OCI_CLI_TENANCY }}
+      OCI_CLI_FINGERPRINT: ${{ secrets.OCI_CLI_FINGERPRINT }}
+      OCI_CLI_KEY_CONTENT: ${{ secrets.OCI_CLI_KEY_CONTENT }}
+      OCI_CLI_REGION: ${{ secrets.OCI_CLI_REGION }}
     steps:
       - name: Get runner IP
-        run: curl -4 ifconfig.me
+        run: RUNNER_IP=$(curl -4 -s ifconfig.me)
+
+      - name: temp
+        uses: oracle-actions/run-oci-cli-command@v1.3.2
+        with:
+          command: network nsg rules list --nsg-id ${{ secrets.NSG_OCID }}
+          silent: false
