@@ -58,13 +58,19 @@ jobs:
         id: runner_ip
         run: echo "ip=$(curl -4 -s ifconfig.me)" >> "$GITHUB_OUTPUT"
 
+      - name: Write NSG rule
+        run: |
+          cat > "${{ runner.temp }}/nsg-rule.json" <<EOF
+          [{"direction": "INGRESS", "protocol": "6",
+            "source": "${{ steps.runner_ip.outputs.ip }}/32", "sourceType": "CIDR_BLOCK",
+            "tcpOptions": {"destinationPortRange": {"min": 22, "max": 22}},
+            "description": "Github actions deploy"}]
+          EOF
+
       - name: Open SSH for runner
         uses: oracle-actions/run-oci-cli-command@v1.3.2
         with:
           command: >-
             network nsg rules add --nsg-id ${{ secrets.NSG_OCID }}
-            --security-rules '[{ "direction": "INGRESS", "protocol": "6",
-            "source": "${{ steps.runner_ip.outputs.ip }}/32", "sourceType": "CIDR_BLOCK",
-            "tcpOptions": {"destinationPortRange": {"min": 22, "max": 22}},
-            "description": "Github actions deploy"}]'
+            --security-rules file://${{ runner.temp }}/nsg-rule.json
           silent: false
