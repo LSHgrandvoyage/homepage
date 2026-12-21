@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: CICD Pipeline
 
 on:
   push:
@@ -44,10 +44,10 @@ jobs:
             ${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKERHUB_REPONAME }}:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKERHUB_REPONAME }}:${{ github.sha }}
 
-  temp:
+  deploy:
     needs: image-upload
     runs-on: ubuntu-latest
 
     steps:
       - name: Get runner IP
-        run: hostname -I
+        run: curl -4 ifconfig.me
