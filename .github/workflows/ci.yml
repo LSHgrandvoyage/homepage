@@ -77,6 +77,9 @@ jobs:
           query: values(data)[0][0].id
           silent: false
 
+      - name: Fail on purpose
+        run: exit 1
+
       - name: Write NSG id
         if: always()
         run: |
