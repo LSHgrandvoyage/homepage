@@ -94,9 +94,16 @@ jobs:
           echo '${{ secrets.KNOWN_HOSTS_ED25519 }}' > ${{ runner.temp }}/known_hosts
           chmod 400 ${{ runner.temp }}/known_hosts
 
-      - name: Connect to SSH
-        run: |
-          ssh -i ${{ runner.temp }}/ssh-private-key -o UserKnownHostsFile=${{ runner.temp }}/known_hosts -o ConnectTimeout=10 opc@${{ secrets.SERVER_IP }} 'docker ps'
+      - name: Pull-Stop-Remove-Run image
+        run: >
+          ssh -i ${{ runner.temp }}/ssh-private-key -o UserKnownHostsFile=${{ runner.temp }}/known_hosts \
+          -o ConnectTimeout=10 opc@${{ secrets.SERVER_IP }} 'bash -s' <<'EOF'
+          set -e
+          docker pull lshgrandvoyage/homepage:${{ github.sha }}
+          docker stop homepage
+          docker rm homepage
+          docker run -d --name homepage -p 80:8080 -m 350m --restart unless-stopped lshgrandvoyage/homepage:${{ github.sha }}
+          EOF
 
       - name: Remove SSH for runner
         if: always()
