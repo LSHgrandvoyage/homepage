@@ -95,7 +95,7 @@ jobs:
           chmod 400 ${{ runner.temp }}/known_hosts
 
       - name: Pull-Stop-Remove-Run image
-        run: >
+        run: |
           ssh -i ${{ runner.temp }}/ssh-private-key -o UserKnownHostsFile=${{ runner.temp }}/known_hosts \
           -o ConnectTimeout=10 opc@${{ secrets.SERVER_IP }} 'bash -s' <<'EOF'
           set -e
