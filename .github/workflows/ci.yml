@@ -81,12 +81,13 @@ jobs:
         if: always()
         run: |
           echo '[${{ steps.oci-open-ssh.outputs.raw_output }}]' > ${{ runner.temp }}/nsg-id.json
-          cat ${{ runner.temp }}/nsg-id.json
+
+      - name: Write SSH private key
+        run: |
+          echo '[${{ secrets.SSH_PRIVATE_KEY }}]' > ${{ runner.temp }}/ssh-private-key.json
 
       - name: Connect to SSH
-        run: |
-          ssh -i ${{ secrets.SSH_PRIVATE_KEY }} opc@${{ secrets.SERVER_IP }}
-          ls
+        run: ssh -i file://${{ runner.temp }}/ssh-private-key.json opc@${{ secrets.SERVER_IP }}
 
       - name: Remove SSH for runner
         if: always()
