@@ -96,7 +96,7 @@ jobs:
 
       - name: Connect to SSH
         run: |
-          curl -s -o /dev/null -w '${http_code}\n' http://${{ secrets.SERVER_IP }}
+          curl -s -o /dev/null -w '%{http_code}\n' http://${{ secrets.SERVER_IP }}
           sleep 10
           ssh -i ${{ runner.temp }}/ssh-private-key -o UserKnownHostsFile=${{ runner.temp }}/known_hosts opc@${{ secrets.SERVER_IP }} 'docker ps'
 
