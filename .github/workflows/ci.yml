@@ -75,16 +75,18 @@ jobs:
             network nsg rules add --nsg-id ${{ secrets.NSG_OCID }}
             --security-rules file://${{ runner.temp }}/nsg-rule.json
           query: values(data)[0][0].id
-          silent: false
-
-      - name: Fail on purpose
-        run: exit 1
+          silent: true
 
       - name: Write NSG id
         if: always()
         run: |
           echo '[${{ steps.oci-open-ssh.outputs.raw_output }}]' > ${{ runner.temp }}/nsg-id.json
           cat ${{ runner.temp }}/nsg-id.json
+
+      - name: Connect to SSH
+        run: |
+          ssh -i ${{ secrets.SSH_PRIVATE_KEY }} opc@${{ secrets.SERVER_IP }}
+          ls
 
       - name: Remove SSH for runner
         if: always()
@@ -93,4 +95,4 @@ jobs:
           command: >-
             network nsg rules remove --nsg-id ${{ secrets.NSG_OCID }}
             --security-rule-ids file://${{ runner.temp }}/nsg-id.json
-          silent: false
+          silent: true
