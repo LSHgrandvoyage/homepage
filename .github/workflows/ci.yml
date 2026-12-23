@@ -58,7 +58,9 @@ jobs:
     steps:
       - name: Get runner IP
         id: runner_ip
-        run: echo "ip=$(curl -4 -s ifconfig.me)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "ip=$(curl -4 -s ifconfig.me)" >> "$GITHUB_OUTPUT"
+          curl -4 -s ifconfig.me
 
       - name: Write NSG rule
         run: |
@@ -93,6 +95,12 @@ jobs:
         run: |
           echo '${{ secrets.KNOWN_HOSTS_ED25519 }}' > ${{ runner.temp }}/known_hosts
           chmod 400 ${{ runner.temp }}/known_hosts
+
+      - name: Show NSG rules
+        uses: oracle-actions/run-oci-cli-command@v1.3.2
+        with:
+          command: network nsg rules list --nsg-id ${{ secrets.NSG_OCID }}
+          silent: false
 
       - name: Connect to SSH
         run: |
