@@ -95,7 +95,10 @@ jobs:
           chmod 400 ${{ runner.temp }}/known_hosts
 
       - name: Connect to SSH
-        run: ssh -i ${{ runner.temp }}/ssh-private-key -o UserKnownHostsFile=${{ runner.temp }}/known_hosts opc@${{ secrets.SERVER_IP }} 'docker ps'
+        run: |
+          curl -s -o /dev/null -w '${http_code}\n' http://${{ secrets.SERVER_IP }}
+          sleep 10
+          ssh -i ${{ runner.temp }}/ssh-private-key -o UserKnownHostsFile=${{ runner.temp }}/known_hosts opc@${{ secrets.SERVER_IP }} 'docker ps'
 
       - name: Remove SSH for runner
         if: always()
