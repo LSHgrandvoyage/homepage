@@ -4,6 +4,9 @@ on:
   push:
     branches: ["main"]
 
+env:
+  DOCKER_LOCATION: lshgrandvoyage/homepage
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -33,7 +36,7 @@ jobs:
       - name: Docker hub login
         uses: docker/login-action@v4
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: lshgrandvoyage
           password: ${{ secrets.DOCKERHUB_PASSWORD }}
 
       - name: Docker hub build and push
@@ -41,8 +44,8 @@ jobs:
         with:
           push: true
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKERHUB_REPONAME }}:latest
-            ${{ secrets.DOCKERHUB_USERNAME }}/${{ secrets.DOCKERHUB_REPONAME }}:${{ github.sha }}
+            ${{ env.DOCKER_LOCATION }}:latest
+            ${{ env.DOCKER_LOCATION }}:${{ github.sha }}
 
   deploy:
     needs: image-upload
@@ -99,10 +102,11 @@ jobs:
           ssh -i ${{ runner.temp }}/ssh-private-key -o UserKnownHostsFile=${{ runner.temp }}/known_hosts \
           -o ConnectTimeout=10 opc@${{ secrets.SERVER_IP }} 'bash -s' <<'EOF'
           set -e
-          docker pull lshgrandvoyage/homepage:${{ github.sha }}
+          docker pull ${{ env.DOCKER_LOCATION }}:${{ github.sha }}
           docker stop homepage
           docker rm homepage
-          docker run -d --name homepage -p 80:8080 -m 350m --restart unless-stopped lshgrandvoyage/homepage:${{ github.sha }}
+          docker run -d --name homepage -p 80:8080 -m 350m --restart unless-stopped ${{ env.DOCKER_LOCATION }}:${{ github.sha }}
+          docker images ${{ env.DOCKER_LOCATION }} --format '{{.Repository}}:{{.Tag}}' | tail -n +4 | xargs -r docker rmi
           EOF
 
       - name: Check response after CICD
