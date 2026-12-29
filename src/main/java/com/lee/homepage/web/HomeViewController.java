@@ -23,4 +23,9 @@ public class HomeViewController {
         model.addAttribute("projects", projectService.getProjects());
         return "home";
     }
+
+    @GetMapping("/study-garden")
+    public String studyGarden(Model model) {
+        return "study-garden";
+    }
 }
