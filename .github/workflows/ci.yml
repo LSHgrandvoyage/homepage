@@ -104,12 +104,13 @@ jobs:
           set -e
           docker pull ${{ env.DOCKER_LOCATION }}:${{ github.sha }}
           docker stop homepage && docker rm -f homepage || true
-          docker run -d --name homepage -p 80:8080 -m 350m --restart unless-stopped -e SPRING_PROFILES_ACTIVE=prod ${{ env.DOCKER_LOCATION }}:${{ github.sha }}
+          docker run -d --name homepage --network homepage-net -m 350m --restart unless-stopped -e SPRING_PROFILES_ACTIVE=prod ${{ env.DOCKER_LOCATION }}:${{ github.sha }}
+          docker exec nginx nginx -s reload
           docker images ${{ env.DOCKER_LOCATION }} --format '{{.Repository}}:{{.Tag}}' | tail -n +4 | xargs -r docker rmi
           EOF
 
       - name: Check response after CICD
-        run: curl --retry 10 --retry-delay 5 --retry-all-errors -m 10 --fail http://${{ secrets.SERVER_IP }}
+        run: curl --retry 10 --retry-delay 5 --retry-all-errors -m 10 --fail https://lshgrandvoyage.com
 
       - name: Remove SSH for runner
         if: always()
